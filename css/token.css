@@ -11,6 +11,10 @@
   --ak-sehr-leise: #636974;
   --ak-akzent: #f54b27;
   --ak-akzent-text: #b8321a;
+  --ak-auf-akzent: #15171c;
+  --ak-heute: #fff0ea;
+  --ak-logo-grund: #0d0f14;
+  --ak-logo-marke: #ff5a36;
   --ak-tv: #0b7568;
   --ak-tv-grund: #eaf4f2;
   --ak-tv-rand: #c7e1dc;
@@ -34,6 +38,8 @@
     --ak-sehr-leise: #828894;
     --ak-akzent: #ff5a36;
     --ak-akzent-text: #ff7a5c;
+    --ak-auf-akzent: #0d0f14;
+    --ak-heute: #1a1512;
     --ak-tv: #3cc7b4;
     --ak-tv-grund: #121821;
     --ak-tv-rand: #1f2a2f;

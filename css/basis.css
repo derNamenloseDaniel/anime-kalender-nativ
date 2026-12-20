@@ -36,35 +36,6 @@ main:focus {
   outline: none;
 }
 
-.kopf {
-  max-width: var(--breite);
-  margin: 0 auto;
-  padding: var(--abstand);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1rem;
-  align-items: baseline;
-}
-
-.kopf p,
-.kopf h1 {
-  margin: 0;
-}
-
-.marke-name {
-  font: 700 1.25rem var(--ak-schrift-titel);
-}
-
-.marke-name a {
-  color: var(--ak-text);
-  text-decoration: none;
-}
-
-.marke-name span {
-  color: var(--ak-akzent-text);
-}
-
-.kopf-text,
 .fuss {
   color: var(--ak-leise);
   font-size: 0.875rem;

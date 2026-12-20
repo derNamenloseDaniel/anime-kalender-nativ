@@ -1,26 +1,33 @@
-// Die Navigation zwischen Woche, Monat, Suche, News, Saison, Abo und Was gucken?: eine Stelle für Namen, Adressen und aria-current (Leiste und Suche benutzen sie gleich).
+// Die Hauptnavigation (Kalender, Suche, News, Saison, Was gucken?) und die Adressen von Woche und Monat: eine Stelle für Namen, Zeichen, Adressen und aria-current.
 import { h } from '../dom.js'
+import { zeichen } from './zeichen.js'
 import { hashFuerOrt } from '../../zustand/router.js'
 import { ORTE, schluesselBeider } from '../../logik/ort.js'
 
-const NAMEN = { woche: ORTE.woche.name, monat: ORTE.monat.name, suche: 'Suche', news: 'News', saison: 'Saison', abo: 'Abo', gucken: 'Was gucken?' }
+const BEREICHE = [['kalender', 'Kalender'], ['suche', 'Suche'], ['news', 'News'], ['saison', 'Saison'], ['gucken', 'Was gucken?']]
 
-/** Woche und Monat zeigen denselben Zeitpunkt wie die gerade gezeigte Ansicht (aus den Ansichten ohne Zeit: heute); Suche, News, Saison und Abo beginnen leer. */
-function ziele({ ort, heute }) {
+/** Woche und Monat zeigen denselben Zeitpunkt wie die gerade gezeigte Ansicht (aus den Ansichten ohne Zeit: heute); die übrigen beginnen leer. */
+export function ziele({ ort, heute }) {
   const beide = ORTE[ort.art] ? schluesselBeider(ort, heute) : { woche: ORTE.woche.von(heute), monat: ORTE.monat.von(heute) }
+  const leer = (art) => hashFuerOrt({ art, schluessel: '' })
   return {
     woche: hashFuerOrt({ art: 'woche', schluessel: beide.woche }),
     monat: hashFuerOrt({ art: 'monat', schluessel: beide.monat }),
-    suche: hashFuerOrt({ art: 'suche', schluessel: '' }),
-    news: hashFuerOrt({ art: 'news', schluessel: '' }),
-    saison: hashFuerOrt({ art: 'saison', schluessel: '' }),
-    abo: hashFuerOrt({ art: 'abo', schluessel: '' }),
-    gucken: hashFuerOrt({ art: 'gucken', schluessel: '' }),
+    suche: leer('suche'),
+    news: leer('news'),
+    saison: leer('saison'),
+    gucken: leer('gucken'),
   }
 }
 
-export function ansichten(zustand) {
+/** "Kalender" behält die gerade gezeigte Ansicht (Monat bleibt Monat). */
+export function hauptnav(zustand) {
   const adressen = ziele(zustand)
-  const links = Object.keys(NAMEN).map((art) => h('a', { class: 'ansicht', href: adressen[art], 'aria-current': art === zustand.ort.art ? 'page' : undefined }, NAMEN[art]))
-  return h('nav', { class: 'ansichten', 'aria-label': 'Ansicht' }, links)
+  const art = zustand.ort.art
+  const link = ([bereich, name]) => {
+    const aktiv = bereich === 'kalender' ? ORTE[art] : bereich === art
+    const ziel = bereich === 'kalender' ? adressen[art === 'monat' ? 'monat' : 'woche'] : adressen[bereich]
+    return h('a', { href: ziel, 'aria-current': aktiv ? 'page' : undefined }, zeichen(bereich, 18), h('span', {}, name))
+  }
+  return BEREICHE.map(link)
 }

@@ -1,8 +1,7 @@
-// Rahmen jeder Ansicht: Leiste, Zeitkopf, Inhalt, Fußnote; dazu die Lade- und Fehlermeldung, die Woche und Monat teilen.
+// Rahmen von Woche und Monat: Zeitkopf, Inhalt, Fußnote, Werkzeugleiste; dazu die Lade- und Fehlermeldung, die Woche und Monat teilen.
 import { h } from '../dom.js'
-import { leiste } from './leiste.js'
+import { werkzeugleiste } from './werkzeug.js'
 import { zeitkopf } from './zeitkopf.js'
-import { ansichten } from './ansichten.js'
 import { standText } from '../../logik/wochentext.js'
 
 export function fussnote(stand) {
@@ -19,10 +18,10 @@ export function ladeMeldung(zustand) {
 }
 
 export function seitenrahmen(zustand, inhalt) {
-  return h('div', { class: 'wochenseite', 'aria-busy': zustand.status === 'laedt' ? 'true' : 'false' }, leiste(zustand), zeitkopf(zustand), inhalt, fussnote(zustand.stand))
+  return h('div', { class: 'wochenseite', 'aria-busy': zustand.status === 'laedt' ? 'true' : 'false' }, zeitkopf(zustand), inhalt, fussnote(zustand.stand), werkzeugleiste(zustand))
 }
 
-/** Rahmen der Ansichten ohne Zeitkopf (News, Saison, Abo): Leiste mit den Ansichten, Inhalt, Fußnote. */
+/** Rahmen der Ansichten ohne Zeitkopf (News, Saison, Abo): Inhalt, Fußnote (die Navigation steht im Kopf der Hülle). */
 export function ansichtsrahmen(zustand, klasse, ...inhalt) {
-  return h('div', { class: `wochenseite ${klasse}`, 'aria-busy': zustand.status === 'laedt' ? 'true' : 'false' }, h('div', { class: 'leiste' }, ansichten(zustand)), inhalt, fussnote(zustand.stand))
+  return h('div', { class: `wochenseite ${klasse}`, 'aria-busy': zustand.status === 'laedt' ? 'true' : 'false' }, inhalt, fussnote(zustand.stand))
 }
