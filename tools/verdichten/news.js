@@ -1,4 +1,5 @@
 // News für die Seite: je Woche eine Datei (Tage, darin Einträge je Titel, darin Meldungen mit fertigem Satz), dazu ein Index der Wochen.
+import { bekannteArten } from './news-arten.js'
 import { ART_NAMEN, datumKurz, newsSatz } from './news-text.js'
 import { istEcchi } from './wochen.js'
 import { ohneEingeordnete, verlaeufeAus } from './news-verlauf.js'
@@ -47,6 +48,7 @@ function baueEintrag(e, { akVon, ecchi, vorgaenger }) {
 /** Je Woche die Tage (neueste zuerst) mit ihren Einträgen; der Index nennt die Wochen, neueste zuerst. */
 export function baueNews(news, kontext) {
   if (!Array.isArray(news) || news.length < MIN_EINTRAEGE) throw new Error(`news.json: ${news?.length} Einträge, erwartet mindestens ${MIN_EINTRAEGE}`)
+  news = bekannteArten(news, ART_NAMEN)
   const { vorgaenger, eingeordnet } = verlaeufeAus(news)
   const nachTag = Map.groupBy(ohneEingeordnete(news, eingeordnet), (e) => e.am.slice(0, 10))
   const tage = [...nachTag.keys()].sort().reverse().map((am) => ({ am, eintraege: nachTag.get(am).map((e) => baueEintrag(e, { ...kontext, vorgaenger })) }))

@@ -15,6 +15,7 @@ export const ART_NAMEN = {
   rhythmus: 'Rhythmus',
   takt: 'Takt',
   offiziell: 'Offizielle Website',
+  aktion: 'Preisaktion',
 }
 
 const OFFIZIELL = {
@@ -95,7 +96,17 @@ function nachgetragenSatz({ m, anbieter, datum }) {
   return `Folge ${m.von ?? 1} erschien am ${wann} bei ${anbieter} mit deutscher Synchro`
 }
 
+/** Ende einer Preisaktion „JJJJ-MM-TT HH:MM“ als „TT.MM. HH:MM“ (wie endeKurz der Hauptseite). */
+const endeKurz = (ende) => {
+  const [tag, zeit] = ende.split(' ')
+  const [, monat, tagZahl] = tag.split('-')
+  return `${tagZahl}.${monat}.${zeit ? ` ${zeit}` : ''}`
+}
+
+const aktionSatz = ({ m, anbieter }) => `Sonderpreise bei ${anbieter} bis ${m.bisZeit ? endeKurz(m.bisZeit) : ''}: ${m.ausgabe ?? ''}`
+
 const SAETZE = {
+  aktion: aktionSatz,
   neu: neuSatz,
   folgen: folgenSatz,
   angekuendigt: angekuendigtSatz,
