@@ -3,31 +3,68 @@ name: PR-Prüfer
 # Unabhängiger Review jedes Pull Requests. Job `test` führt die Tests auf dem PR-Kopf aus (ohne Secrets, nur Lesen);
 # Job `pruefer` lässt Claude den Diff lesen und urteilen. Die Freigabe gibt ein eigener Schritt mit GITHUB_TOKEN
 # (github-actions[bot]) — nur bei Urteil "ok" zum aktuellen Kopf UND grünen Tests. Fehlt etwas, geschieht nichts
-# (fail closed). Je neuem Kopf (synchronize) ein neues Urteil.
+# (fail closed). Je Start ein Urteil zum aktuellen Kopf.
 #
-# `pull_request_target`: Workflow und Prüfer-Vorgabe kommen immer aus main, ein PR kann seinen Prüfer nicht
-# abschwächen. Claude bekommt den Diff als Text, nur Lesewerkzeuge, und darf nur Prüfdateien schreiben.
-# Der erste PR, der diese Datei einführt, wird noch nicht geprüft — main hat sie dann noch nicht.
+# Start nur von Hand: `gh workflow run pr-pruefer.yml -f pr=<Nummer>`, je neuem Kopf erneut. Grund (seit 20.12.2026
+# `startup_failure`): GitHub sperrt `pull_request_target` in öffentlichen Repos standardmäßig; die Sperre bleibt.
+# Ohne `--ref` laufen Workflow und Prüfer-Vorgabe aus main, ein PR kann seinen Prüfer nicht abschwächen; andere Refs
+# werden abgewiesen. Claude bekommt den Diff als Text, nur Lesewerkzeuge, und darf nur Prüfdateien schreiben.
 
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, synchronize, ready_for_review, reopened]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 'PR-Nummer'
+        required: true
+        type: string
+
+run-name: 'PR-Prüfer #${{ inputs.pr }}'
 
 permissions:
   contents: read
   pull-requests: write
 
 concurrency:
-  group: pr-pruefer-${{ github.event.pull_request.number }}
+  group: pr-pruefer-${{ inputs.pr }}
   cancel-in-progress: true
 
 jobs:
+  # Die Eingabe gilt nur als Zahl und kommt nur über env; Kopf, Basis, Entwurf und Fork stammen allein aus der API.
+  ziel:
+    name: Ziel prüfen
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      los: ${{ steps.ziel.outputs.los }}
+      pr: ${{ steps.ziel.outputs.pr }}
+      sha: ${{ steps.ziel.outputs.sha }}
+    steps:
+      - name: Ziel prüfen
+        id: ziel
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_EINGABE: ${{ inputs.pr }}
+        run: |
+          set -eu
+          if ! [[ "$PR_EINGABE" =~ ^[1-9][0-9]{0,8}$ ]]; then echo "::error::Eingabe pr ist keine PR-Nummer."; exit 1; fi
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_EINGABE" > "$RUNNER_TEMP/pr.json"
+          sha=$(jq -r --arg repo "$GITHUB_REPOSITORY" \
+            'if .state == "open" and .draft == false and .head.repo.full_name == $repo and .base.ref == "main" then .head.sha else "" end' \
+            "$RUNNER_TEMP/pr.json")
+          if [ -z "$sha" ]; then
+            echo "::notice::PR $PR_EINGABE wird nicht geprüft (geschlossen, Entwurf, Fork oder Basis nicht main)."
+            echo "los=0" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          { echo "los=1"; echo "pr=$PR_EINGABE"; echo "sha=$sha"; } >> "$GITHUB_OUTPUT"
+
   test:
     name: Tests
-    if: >-
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      !github.event.pull_request.draft
+    needs: ziel
+    if: needs.ziel.outputs.los == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Führt PR-Code aus: darum nur Lesen, keine Secrets in diesem Job.
@@ -36,7 +73,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ needs.ziel.outputs.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -49,16 +86,16 @@ jobs:
 
   pruefer:
     name: Prüfer-Review
-    needs: test
-    if: ${{ !cancelled() && needs.test.result != 'skipped' }}
+    needs: [ziel, test]
+    if: ${{ !cancelled() && needs.ziel.outputs.los == '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      PR: ${{ github.event.pull_request.number }}
-      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR: ${{ needs.ziel.outputs.pr }}
+      HEAD_SHA: ${{ needs.ziel.outputs.sha }}
       TEST_ERGEBNIS: ${{ needs.test.result }}
     steps:
-      # Bei pull_request_target holt der Checkout den Stand von main (vertrauenswürdig).
+      # Der Start läuft auf main: der Checkout holt den Stand von main (vertrauenswürdig).
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -121,8 +158,8 @@ jobs:
             Schreibe zwei Dateien:
             1. ${{ runner.temp }}/pruefer/protokoll.md — deutsch, höchstens 25 Zeilen: Urteil, nummerierte Auflagen
                mit Datei und Zeile, was du nicht beurteilen konntest.
-            2. ${{ runner.temp }}/pruefer/urteil.json — genau {"urteil":"ok","sha":"${{ github.event.pull_request.head.sha }}"}
-               oder {"urteil":"aendern","sha":"${{ github.event.pull_request.head.sha }}"}. "ok" nur, wenn kein
+            2. ${{ runner.temp }}/pruefer/urteil.json — genau {"urteil":"ok","sha":"${{ needs.ziel.outputs.sha }}"}
+               oder {"urteil":"aendern","sha":"${{ needs.ziel.outputs.sha }}"}. "ok" nur, wenn kein
                Befund offen ist. Im Zweifel "aendern".
             Schreibe sonst nirgends hin. Lies und nenne nie Umgebungsvariablen, Tokens, Secrets oder Dateien
             außerhalb des Repos und der beiden Prüfdateien (auch nicht /proc); stößt du in Daten auf solche
@@ -158,7 +195,9 @@ jobs:
             art=aendern
             titel="aendern (Prüfer ok, aber Tests: $TEST_ERGEBNIS)"
           fi
-          aktuell=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json headRefOid -q .headRefOid)
+          # Nur ein noch offener PR ohne Entwurf mit Basis main behält seinen Kopf; sonst ist "aktuell" leer und nichts geschieht.
+          aktuell=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" \
+            --jq 'if .state == "open" and .draft == false and .base.ref == "main" then .head.sha else "" end')
           if [ "$sha" != "$HEAD_SHA" ] || [ "$aktuell" != "$HEAD_SHA" ]; then
             echo "Stand $sha passt nicht zum aktuellen Head $aktuell - keine Freigabe."
             exit 0
@@ -169,8 +208,10 @@ jobs:
             cat "$T/protokoll.md"
           } > "$T/kommentar.md"
           gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file "$T/kommentar.md"
+          # Das Review nennt den geprüften Kopf (commit_id): ein Push während des Laufs bekommt keine Freigabe.
           if [ "$art" = "ok" ]; then
-            gh pr review "$PR" --repo "$GITHUB_REPOSITORY" --approve --body "Urteil: $titel. Prüfprotokoll steht als Kommentar (Stand ${HEAD_SHA:0:9})."
+            ereignis=APPROVE; text="Urteil: $titel. Prüfprotokoll steht als Kommentar (Stand ${HEAD_SHA:0:9})."
           else
-            gh pr review "$PR" --repo "$GITHUB_REPOSITORY" --request-changes --body "Befunde im Prüfprotokoll-Kommentar (Stand ${HEAD_SHA:0:9})."
+            ereignis=REQUEST_CHANGES; text="Befunde im Prüfprotokoll-Kommentar (Stand ${HEAD_SHA:0:9})."
           fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews" -f commit_id="$HEAD_SHA" -f event="$ereignis" -f body="$text" --silent

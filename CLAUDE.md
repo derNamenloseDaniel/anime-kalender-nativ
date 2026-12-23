@@ -153,7 +153,7 @@ veröffentlicht als Pages-Artefakt. Workflow-Dateien sind hier erlaubt (die Samm
 
 ## Änderungen
 
-Alles als Pull Request, nie direkt auf `main` (keine Ausnahme: der Datenlauf braucht keinen Wachhalte-Commit mehr). Der CI-Prüfer (`pr-pruefer.yml`) urteilt einmal je Kopf. Vor dem Push `node tools/wache.mjs` und `node tools/wache-probe.mjs` lokal.
+Alles als Pull Request, nie direkt auf `main` (keine Ausnahme: der Datenlauf braucht keinen Wachhalte-Commit mehr). Der CI-Prüfer (`pr-pruefer.yml`) startet nur von Hand (`gh workflow run pr-pruefer.yml -f pr=<Nummer>`), je neuem Kopf einmal. Vor dem Push `node tools/wache.mjs` und `node tools/wache-probe.mjs` lokal.
 
 ## Prüfweg (von außen)
 
