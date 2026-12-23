@@ -10,9 +10,10 @@ import { imBereich, ORTE } from '../../logik/ort.js'
 function pfeil({ art, schluessel, richtung, stand }) {
   const ziel = { art, schluessel: ORTE[art].verschiebe(schluessel, richtung) }
   const { zurueck, vor } = ORTE[art].texte
-  const attribute = { class: 'kreis', 'aria-label': richtung < 0 ? zurueck : vor }
+  // Mit data-fokus bleibt der Fokus beim Blättern auf dem Pfeil; am Datenrand nimmt ihn der gesperrte Pfeil (tabindex -1).
+  const attribute = { class: 'kreis', 'aria-label': richtung < 0 ? zurueck : vor, 'data-fokus': richtung < 0 ? 'blaettern-zurueck' : 'blaettern-vor' }
   const symbol = zeichen(richtung < 0 ? 'links' : 'rechts')
-  return imBereich(ziel, stand) ? h('a', { ...attribute, href: hashFuerOrt(ziel) }, symbol) : h('span', { ...attribute, 'aria-disabled': 'true' }, symbol)
+  return imBereich(ziel, stand) ? h('a', { ...attribute, href: hashFuerOrt(ziel) }, symbol) : h('span', { ...attribute, role: 'link', tabindex: '-1', 'aria-disabled': 'true' }, symbol)
 }
 
 /** Heute im Bild: ruhig und gesperrt; sonst getönt mit Pfeil in Richtung heute (wie GETOENT der Hauptseite). */

@@ -1,4 +1,5 @@
 // Handlungen der Oberfläche über Ereignisse an der Hülle: Knöpfe mit data-aktion (Favorit, Gesehen, nur Favoriten, Einstellungen, Patch Notes, Was gucken?) und Formulare mit data-absenden (Datum-Sprung, Suche).
+import { h } from './dom.js'
 import { schalteFavorit, schalteGesehen, setzeOption } from '../logik/merken.js'
 import { sprungOrt } from '../logik/ort.js'
 import { aendereMerk } from '../zustand/merk.js'
@@ -20,13 +21,22 @@ const ABSENDEN = {
   },
 }
 
-async function oeffneEinstellungen(knopf, { dialog, abhaengigkeiten }) {
+async function oeffneEinstellungen({ dialog, abhaengigkeiten }) {
   try {
     const { oeffneEinstellungen: oeffne } = await import('./einstellungen/einstellungen.js')
     oeffne(dialog, abhaengigkeiten)
   } catch {
-    knopf.textContent = 'Nicht ladbar, Seite neu laden'
+    meldeNichtLadbar(dialog)
   }
+}
+
+/** Der Knopf liegt im schon geschlossenen Menü: die Meldung kommt deshalb in den Dialog. */
+function meldeNichtLadbar(dialog) {
+  const zu = h('button', { type: 'button', class: 'panel-knopf' }, 'Schließen')
+  zu.addEventListener('click', () => dialog.close())
+  dialog.setAttribute('aria-label', 'Einstellungen')
+  dialog.replaceChildren(h('div', { class: 'panel-inhalt' }, h('p', { class: 'meldung', role: 'alert' }, 'Nicht ladbar, Seite neu laden'), zu))
+  if (!dialog.open) dialog.showModal()
 }
 
 /** "Neu auf der Webseite" in demselben Dialog wie die Einstellungen; nach dem Schließen bekommt der Knopf den Fokus zurück. */
@@ -61,7 +71,7 @@ export function verdrahteAktionen({ wurzel, kopf, dialog, abhaengigkeiten }) {
     schliesseMenue(ereignis)
     const knopf = ereignis.target.closest('[data-aktion]')
     const aktion = knopf?.dataset.aktion
-    if (aktion === 'einstellungen') oeffneEinstellungen(knopf, { dialog, abhaengigkeiten })
+    if (aktion === 'einstellungen') oeffneEinstellungen({ dialog, abhaengigkeiten })
     else if (aktion === 'patchnotes') oeffnePatchnotes(knopf, { dialog, abhaengigkeiten })
     else if (aktion?.startsWith('gucken-')) fuehreGucken(knopf, abhaengigkeiten)
     else if (AENDERUNGEN[aktion]) aendereMerk(abhaengigkeiten, AENDERUNGEN[aktion](knopf.dataset))

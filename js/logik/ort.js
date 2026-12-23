@@ -11,7 +11,7 @@ export const ORTE = {
     wochen: (schluessel) => [schluessel],
     titel: wochenSpanne,
     unter: kalenderwoche,
-    texte: { zurueck: 'Vorherige Woche', vor: 'Nächste Woche', heute: 'Diese Woche', wortZurueck: 'Vorherige', wortVor: 'Nächste' },
+    texte: { zurueck: 'Vorherige Woche', vor: 'Nächste Woche', heute: 'Diese Woche' },
   },
   monat: {
     name: 'Monat',
@@ -20,7 +20,7 @@ export const ORTE = {
     wochen: wochenDesMonats,
     titel: monatsName,
     unter: () => '',
-    texte: { zurueck: 'Vorheriger Monat', vor: 'Nächster Monat', heute: 'Dieser Monat', wortZurueck: 'Vorheriger', wortVor: 'Nächster' },
+    texte: { zurueck: 'Vorheriger Monat', vor: 'Nächster Monat', heute: 'Dieser Monat' },
   },
 }
 

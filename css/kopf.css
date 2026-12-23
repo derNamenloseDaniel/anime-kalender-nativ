@@ -318,6 +318,32 @@ body {
   }
 }
 
+@media (max-width: 359px) {
+  .werkzeug {
+    gap: 0.25rem;
+  }
+}
+
+/* Unter 340 px (wie die Hauptseite) enger, sonst ragt die Leiste rechts hinaus. */
+@media (max-width: 339px) {
+  .werkzeug .pille,
+  .werkzeug .mitte {
+    font-size: 0.8125rem;
+  }
+
+  .werkzeug .pille {
+    padding: 0 0.5rem;
+  }
+
+  .segmente .pille {
+    width: 3.25rem;
+  }
+
+  .mitte {
+    width: 3.5rem;
+  }
+}
+
 @media (min-width: 360px) {
   .logo {
     gap: 0.625rem;
@@ -454,6 +480,14 @@ body {
   .heute-pille {
     gap: 0.5rem;
     box-shadow: none;
+  }
+}
+
+/* Berührung: auch die Reiter in der Kopfzeile sind 44 px hoch. */
+@media (min-width: 768px) and (pointer: coarse) {
+  .hauptnav a {
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 
