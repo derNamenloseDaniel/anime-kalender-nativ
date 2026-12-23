@@ -5,10 +5,12 @@ import { erzeugeStore } from './zustand/store.js'
 import { starteAblauf } from './zustand/ablauf.js'
 import { erzeugeZeichner } from './ui/zeichnen.js'
 import { verdrahteAktionen } from './ui/aktionen.js'
+import { erzeugeKopf } from './ui/kopf.js'
 import { aktualisierePanel } from './ui/panel-tor.js'
 
 const wurzel = document.getElementById('app')
 const dialog = document.getElementById('panel')
+const kopf = document.getElementById('kopf')
 // Ein gesperrter Speicher wirft schon beim Zugriff auf localStorage: dann ein leeres Lager.
 const lager = (() => {
   try {
@@ -22,7 +24,8 @@ const store = erzeugeStore({ status: 'laedt', ort: null, heute: null, stand: nul
 const lader = erzeugeLader((adresse) => fetch(adresse))
 
 store.abonniere(erzeugeZeichner({ wurzel, store, fenster: window }))
+store.abonniere(erzeugeKopf({ kopf, store }))
 store.abonniere(() => aktualisierePanel(dialog, { store, lader, fenster: window }))
-verdrahteAktionen({ wurzel, dialog: document.getElementById('einstellungen'), abhaengigkeiten: { store, speicher, lader, jetzt: Date.now, fenster: window } })
+verdrahteAktionen({ wurzel, kopf, dialog: document.getElementById('einstellungen'), abhaengigkeiten: { store, speicher, lader, jetzt: Date.now, fenster: window } })
 starteAblauf({ store, lader, fenster: window, jetzt: Date.now })
 import('./ui/offline.js').then((offline) => offline.starteOffline({ store, fenster: window })).catch(() => {})

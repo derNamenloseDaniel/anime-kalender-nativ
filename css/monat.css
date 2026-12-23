@@ -1,19 +1,4 @@
-/* Leiste (Ansicht, Datum-Sprung, Schalter), Favorit/Gesehen an der Kachel, Monatsansicht, Einstellungen. */
-.leiste {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-  padding-top: var(--abstand);
-}
-
-.ansichten {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-
-.ansicht,
+/* Schalter, Favorit/Gesehen an der Kachel, Monatsansicht, Einstellungen. */
 .schalter {
   display: inline-flex;
   align-items: center;
@@ -29,32 +14,10 @@
   cursor: pointer;
 }
 
-.ansicht[aria-current] {
-  background: var(--ak-akzent);
-  border-color: var(--ak-akzent);
-  color: #15171c;
-}
-
 .schalter[aria-pressed='true'] {
   background: var(--ak-flaeche-2);
   border-color: var(--ak-akzent-text);
   color: var(--ak-akzent-text);
-}
-
-.sprung {
-  display: flex;
-  gap: 0.25rem;
-  align-items: center;
-}
-
-.sprung input {
-  min-height: 44px;
-  padding: 0 0.5rem;
-  border: 1px solid var(--ak-rand);
-  border-radius: 0.5rem;
-  background: var(--ak-flaeche);
-  color: var(--ak-text);
-  font: inherit;
 }
 
 .aktionen {

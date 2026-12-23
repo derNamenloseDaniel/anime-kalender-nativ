@@ -50,12 +50,10 @@ export function erzeugeZeichner({ wurzel, store, fenster }) {
       wurzel.replaceChildren(seite(ansichtVon(zustand)))
       wurzel.dataset.ort = ortText(zustand.ort)
       wurzel.gezeichnet = zustand
-      if (neu) {
-        fenster.scrollTo(0, 0)
-        wurzel.focus({ preventScroll: true })
-      } else if (fokus) {
-        wurzel.querySelector(`[data-fokus="${fokus}"]`)?.focus({ preventScroll: true })
-      }
+      if (neu) fenster.scrollTo(0, 0)
+      // Eine neue Ansicht beginnt bei main, außer beim Blättern: dort bleibt der Fokus auf dem gedrückten Pfeil.
+      if (neu && !fokus?.startsWith('blaettern-')) wurzel.focus({ preventScroll: true })
+      else if (fokus) wurzel.querySelector(`[data-fokus="${fokus}"]`)?.focus({ preventScroll: true })
     } catch {
       zeigeFehler(wurzel)
     }

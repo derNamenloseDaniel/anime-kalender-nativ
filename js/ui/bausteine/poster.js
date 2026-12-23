@@ -10,7 +10,7 @@ import { schalter } from './schalter.js'
 function cover(termin, info, { merk, seit }) {
   const zeit = seit ? `seit ${seit}` : zeitText(termin)
   const bild = info.cover ? h('img', { src: info.cover, alt: '', width: '160', height: '240', loading: 'lazy', decoding: 'async' }) : h('span', { class: 'poster-leer' }, termin.name)
-  const stern = info.ak && schalter({ text: '★', name: `Favorit: ${termin.name}`, an: istFavorit(merk, info.ak), aktion: 'favorit', fokus: `fav-${info.ak}-${termin.date}-${termin.time ?? ''}`, klasse: 'poster-stern', daten: { ak: info.ak } })
+  const stern = info.ak && schalter({ text: '★', name: `Favorit: ${termin.name}`, an: istFavorit(merk, info.ak), aktion: 'favorit', fokus: `fav-${info.ak}-${termin.date}-${termin.time ?? ''}`, klasse: 'schalter poster-stern', daten: { ak: info.ak } })
   return h('div', { class: 'poster-cover' }, bild, zeit && h('span', { class: 'poster-zeit' }, zeit), stern, h('span', { class: 'poster-streifen', style: `background:${anbieterFarbe(termin.platform)}` }))
 }
 
@@ -18,7 +18,7 @@ function cover(termin, info, { merk, seit }) {
 function gesehen(termin, ak, { merk }) {
   const folge = !termin.katalog && Number(termin.episode) > 0 ? Number(termin.episode) : 0
   if (!ak || !folge) return null
-  return schalter({ text: 'Gesehen', name: `Folge ${folge} gesehen: ${termin.name}`, an: istGesehen(merk, ak, folge), aktion: 'gesehen', fokus: `gesehen-${ak}-${folge}`, klasse: 'poster-gesehen', daten: { ak, folge } })
+  return schalter({ text: 'Gesehen', name: `Folge ${folge} gesehen: ${termin.name}`, an: istGesehen(merk, ak, folge), aktion: 'gesehen', fokus: `gesehen-${ak}-${folge}`, klasse: 'schalter poster-gesehen', daten: { ak, folge } })
 }
 
 function titel(termin, { ak }, ort) {
